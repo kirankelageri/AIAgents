@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Alpha-Agent Pro Interface</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+  </head>
+  <body class="bg-slate-950 text-slate-100 min-h-screen p-6">
+    <div class="max-w-5xl mx-auto">
+      <div class="mb-6 p-6 bg-slate-900 rounded-3xl border border-slate-700 shadow-xl">
+        <h1 class="text-3xl font-bold text-blue-300 mb-3">Alpha-Agent Pro</h1>
+        <p class="text-slate-400 mb-4">Enter a comma-separated list of stock or ETF symbols, then hit Run.</p>
+        <p class="mb-4 rounded-lg border border-yellow-600/40 bg-yellow-950/30 px-3 py-2 text-sm text-yellow-200">
+          Educational research only. Signals and scenarios are not financial advice and may be stale or wrong.
+        </p>
+
+        <form method="post" class="space-y-4">
+          <label class="block text-sm text-slate-300">Tickers</label>
+          <input
+            name="tickers"
+            value="{{ tickers }}"
+            class="w-full rounded-2xl border border-slate-700 bg-slate-800 px-4 py-3 text-slate-100 outline-none focus:border-blue-400"
+            placeholder="AAPL, SPY, QQQ"
+          />
+          <div class="flex flex-wrap gap-3">
+            <button
+              type="submit"
+              class="inline-flex items-center justify-center rounded-2xl bg-blue-500 px-5 py-3 font-semibold text-slate-950 hover:bg-blue-400"
+            >
+              Run Agent
+            </button>
+            <button
+              type="submit"
+              form="clear-form"
+              class="inline-flex items-center justify-center rounded-2xl border border-red-500/60 px-5 py-3 font-semibold text-red-200 hover:bg-red-950/40"
+              onclick="return confirm('Clear saved tickers, history rows, and generated report files?')"
+            >
+              Clear Ticker Data
+            </button>
+          </div>
+        </form>
+        <form id="clear-form" method="post" action="{{ url_for('clear') }}"></form>
+
+        {% if message %}
+        <div class="mt-4 rounded-2xl bg-slate-800 border border-slate-700 p-4 text-slate-200">
+          {{ message }}
+        </div>
+        {% endif %}
+      </div>
+
+      <div class="space-y-5">
+        {% if results %}
+        <div class="rounded-3xl bg-slate-900 border border-slate-700 p-6 shadow-lg">
+          <h2 class="text-xl font-semibold text-blue-300 mb-4">Run Results</h2>
+          <div class="overflow-x-auto">
+            <table class="min-w-full text-sm text-slate-200">
+              <thead>
+                <tr class="border-b border-slate-700 text-left text-slate-400">
+                  <th class="px-4 py-3">Ticker</th>
+                  <th class="px-4 py-3">Status</th>
+                  <th class="px-4 py-3">Report</th>
+                  <th class="px-4 py-3">Message</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for row in results %}
+                <tr class="border-b border-slate-800 hover:bg-slate-800">
+                  <td class="px-4 py-3">{{ row.ticker }}</td>
+                  <td class="px-4 py-3">{{ row.status }}</td>
+                  <td class="px-4 py-3">{% if row.report %}<a class="text-blue-300 hover:text-blue-200" href="{{ url_for('serve_report', filename=row.report) }}">{{ row.report }}</a>{% else %}-{% endif %}</td>
+                  <td class="px-4 py-3">{{ row.error or '' }}</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="rounded-3xl bg-slate-900 border border-slate-700 p-6 shadow-lg">
+          <h2 class="text-xl font-semibold text-blue-300 mb-4">Summary Dashboard</h2>
+          <div class="grid gap-4 md:grid-cols-2">
+            {% for row in results %}
+              {% if row.status == 'ok' %}
+              <div class="rounded-3xl bg-slate-800 border border-slate-700 p-4">
+                <div class="flex items-center justify-between mb-3">
+                  <div>
+                    <p class="text-sm uppercase text-slate-400">{{ row.ticker }}</p>
+                    <p class="text-xl font-semibold text-slate-100">{{ row.summary.action }}</p>
+                  </div>
+                  <div class="text-right">
+                    <p class="text-slate-300">${{ "%.2f"|format(row.summary.latest_price) }}</p>
+                    <p class="text-xs text-slate-400">Signal {{ row.summary.confidence }}/100</p>
+                  </div>
+                </div>
+                <div class="space-y-2 text-sm text-slate-300">
+                  <p><strong>Trend:</strong> {{ row.summary.direction }} / {{ row.summary.momentum }}</p>
+                  <p><strong>News:</strong> {{ row.summary.news_sentiment }} across {{ row.summary.news_count }} recent headlines</p>
+                  <p><strong>Analyst:</strong> {{ row.summary.analyst_sentiment }}</p>
+                  <p><strong>Growth data:</strong> {{ row.summary.growth_source }}</p>
+                  <p><strong>Macro:</strong> {{ row.summary.macro_points }} FRED indicators loaded</p>
+                  <p><strong>Latest volume:</strong> {{ row.summary.latest_daily_volume or 'N/A' }}{% if row.summary.latest_volume_vs_average %} ({{ row.summary.latest_volume_vs_average }}x avg){% endif %}</p>
+                  <p><strong>3M range:</strong> ${{ row.summary.three_month.low }} - ${{ row.summary.three_month.high }}</p>
+                  <p><strong>6M range:</strong> ${{ row.summary.six_month.low }} - ${{ row.summary.six_month.high }}</p>
+                  <p><strong>12M range:</strong> ${{ row.summary.twelve_month.low }} - ${{ row.summary.twelve_month.high }}</p>
+                  <p><strong>$1,000 base case:</strong> ${{ row.summary.investment_projection["6m"].expected }} in 6M / ${{ row.summary.investment_projection["12m"].expected }} in 1Y</p>
+                  <p><strong>Learning log:</strong> {{ row.summary.learning.records or 0 }} closed outcomes{% if row.summary.learning.win_rate %}, {{ row.summary.learning.win_rate }}% win rate{% endif %}</p>
+                </div>
+              </div>
+              {% endif %}
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+
+        <div class="rounded-3xl bg-slate-900 border border-slate-700 p-6 shadow-lg">
+          <h2 class="text-xl font-semibold text-blue-300 mb-3">Configuration File</h2>
+          <p class="text-slate-400">This interface stores your ticker list in <code class="rounded bg-slate-800 px-2 py-1 text-slate-200">tickers.json</code>.</p>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>
