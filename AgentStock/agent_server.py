@@ -13,16 +13,6 @@ CONFIG_PATH = os.path.join(BASE_DIR, "tickers.json")
 
 app = Flask(__name__, template_folder="templates")
 app.secret_key = os.getenv("SECRET_KEY", "default_secret_key_change_in_production")  # Set a secret key
-agent = StockAgent()
-
-# Shared password for friends
-SHARED_PASSWORD = os.getenv("SHARED_PASSWORD", "friends_stock_password")  # Change this
-
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-CONFIG_PATH = os.path.join(BASE_DIR, "tickers.json")
-
-app = Flask(__name__, template_folder="templates")
-app.secret_key = os.getenv("SECRET_KEY", "default_secret_key")  # Set in env
 
 login_manager = LoginManager()
 login_manager.init_app(app)
@@ -36,6 +26,9 @@ class User(UserMixin):
 def load_user(user_id):
     return User(user_id)
 
+# Shared password for friends
+SHARED_PASSWORD = os.getenv("SHARED_PASSWORD", "friends_stock_password")  # Change this
+
 agent = StockAgent()
 
 
@@ -44,11 +37,6 @@ def load_config() -> Dict[str, Any]:
         with open(CONFIG_PATH, "r", encoding="utf-8") as handle:
             return json.load(handle)
     return {"tickers": ["MSFT"], "allowed_senders": []}
-
-
-def save_config(config: Dict[str, Any]) -> None:
-    with open(CONFIG_PATH, "w", encoding="utf-8") as handle:
-        json.dump(config, handle, indent=2)
 
 
 def save_config(config: Dict[str, Any]) -> None:
