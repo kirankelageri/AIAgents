@@ -1,0 +1,77 @@
+# AgentStock – WhatsApp AI Stock Assistant
+
+AgentStock is a lightweight multi-agent stock analysis system designed to run as a WhatsApp-based financial assistant for small private groups.
+
+## Overview
+
+The system receives WhatsApp messages containing stock tickers or market queries, processes them through an orchestrated AI pipeline, and responds with structured financial insights in real time.
+
+It is built using a FastAPI backend (hosted on a Mac mini or cloud VM) and integrates with the WhatsApp Cloud API via webhooks.
+
+## Architecture
+
+WhatsApp Group → WhatsApp Cloud API → FastAPI Webhook → Agent Orchestrator → Analysis Agents → WhatsApp Response
+
+## Core Components
+
+### 1. Ticker Parser
+- Extracts stock tickers or company names from natural language messages
+- Supports direct tickers (NVDA, TSLA) and informal queries
+
+### 2. Rate Limiter
+- Limits each user to **2 ticker analyses per day**
+- Prevents spam and controls API cost
+- Implemented via SQLite or Redis
+
+### 3. Agent System
+- **Technical Agent**: RSI, trends, moving averages
+- **News Agent**: latest headlines and catalysts
+- **Fundamental Agent**: valuation and financial metrics
+- **Sentiment Agent**: market sentiment estimation
+- **Summary Agent**: combines all outputs into final response
+
+### 4. Orchestrator
+- Coordinates all agents
+- Runs analysis in parallel for low latency
+- Produces structured WhatsApp-friendly output
+
+### 5. Data Sources
+- Yahoo Finance (market data)
+- News APIs (financial news)
+- Optional sentiment sources (social/news signals)
+
+### 6. WhatsApp Integration
+- Webhook-based message ingestion
+- Response formatting optimized for chat UI
+- Command support: /analyze, /compare, /watchlist
+
+## Key Features
+
+- Real-time stock analysis in WhatsApp group
+- Multi-agent parallel reasoning system
+- Daily usage limits per user (2 tickers/day)
+- Lightweight and deployable on Mac mini
+- Extensible for alerts and watchlists
+
+## Deployment
+
+- FastAPI backend
+- Public exposure via Cloudflare Tunnel or ngrok
+- Runs locally on Mac mini or small VM
+- Optional Dockerization for portability
+
+## Design Goal
+
+To provide a **fast, low-cost, group-friendly AI stock assistant** that delivers structured market insights directly inside WhatsApp conversations.
+
+
+## Executive Summary (Enhanced Version)
+
+Based on integrated analysis of recent news (as of [timestamp]), upward price trends, positive market sentiment, and strategic financial metrics, this stock shows potential upside. The analysis combines momentum, sentiment, earnings, and balance-sheet inputs for an evidence-based insight, not financial advice. Consult a professional for decisions.
+
+- **News and Sentiment** 📈: Recent headlines indicate 75% positive sentiment from 10 sources, reflecting growing investor confidence (data freshness: <1 hour).
+- **Price Trends** 📊: Rising momentum with bullish trend suggests upward potential; validated against historical patterns.
+- **Financial Strategy** 💰: Revenue growth at 21.79% (±2%) and estimated 5Y CAGR of 28.71%, backed by Q4 data for robust health.
+- **Overall Legitimacy** ✅: Signal score of 8/10 based on cross-validated metrics; historical accuracy ~68% over 30 days.
+
+*Disclaimer: This is not financial advice. Past performance ≠ future results. Reply with /details for full report or /feedback to rate this analysis.*

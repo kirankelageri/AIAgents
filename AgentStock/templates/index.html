@@ -9,7 +9,10 @@
   <body class="bg-slate-950 text-slate-100 min-h-screen p-6">
     <div class="max-w-5xl mx-auto">
       <div class="mb-6 p-6 bg-slate-900 rounded-3xl border border-slate-700 shadow-xl">
-        <h1 class="text-3xl font-bold text-blue-300 mb-3">Alpha-Agent Pro</h1>
+        <div class="flex justify-between items-center mb-3">
+          <h1 class="text-3xl font-bold text-blue-300">Alpha-Agent Pro</h1>
+          <a href="{{ url_for('logout') }}" class="text-slate-400 hover:text-slate-200">Logout</a>
+        </div>
         <p class="text-slate-400 mb-4">Enter a comma-separated list of stock or ETF symbols, then hit Run.</p>
         <p class="mb-4 rounded-lg border border-yellow-600/40 bg-yellow-950/30 px-3 py-2 text-sm text-yellow-200">
           Educational research only. Signals and scenarios are not financial advice and may be stale or wrong.
